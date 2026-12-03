@@ -236,6 +236,28 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
                     required: ["provider_name", "ubuntu_version", "ip_address", "username", "hostname"],
                 },
             },
+            {
+                name: "disable_site",
+                description: "Disable a SpinupWP site so it stops serving traffic. Files, database, configuration and SSL are kept. Returns the event_id.",
+                inputSchema: {
+                    type: "object",
+                    properties: {
+                        site_id: { type: "number", description: "The ID of the site" },
+                    },
+                    required: ["site_id"],
+                },
+            },
+            {
+                name: "enable_site",
+                description: "Enable a previously disabled SpinupWP site so it serves traffic again. Returns the event_id.",
+                inputSchema: {
+                    type: "object",
+                    properties: {
+                        site_id: { type: "number", description: "The ID of the site" },
+                    },
+                    required: ["site_id"],
+                },
+            },
         ],
     };
 });
@@ -554,6 +576,40 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
                 });
                 return {
                     content: [{ type: "text", text: JSON.stringify(response.data.data, null, 2) }],
+                };
+            } catch (error: any) {
+                return {
+                    content: [{ type: "text", text: `SpinupWP API Error: ${error.message}` }],
+                    isError: true,
+                };
+            }
+
+        case "disable_site":
+            try {
+                const { site_id } = request.params.arguments as any;
+                if (!site_id) {
+                    throw new McpError(ErrorCode.InvalidParams, "site_id is required");
+                }
+                const response = await apiClient.post(`/sites/${site_id}/disable`);
+                return {
+                    content: [{ type: "text", text: JSON.stringify(response.data.data || { success: true }, null, 2) }],
+                };
+            } catch (error: any) {
+                return {
+                    content: [{ type: "text", text: `SpinupWP API Error: ${error.message}` }],
+                    isError: true,
+                };
+            }
+
+        case "enable_site":
+            try {
+                const { site_id } = request.params.arguments as any;
+                if (!site_id) {
+                    throw new McpError(ErrorCode.InvalidParams, "site_id is required");
+                }
+                const response = await apiClient.post(`/sites/${site_id}/enable`);
+                return {
+                    content: [{ type: "text", text: JSON.stringify(response.data.data || { success: true }, null, 2) }],
                 };
             } catch (error: any) {
                 return {

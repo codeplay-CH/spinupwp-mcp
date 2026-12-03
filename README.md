@@ -21,6 +21,8 @@ This server currently exposes the following tools:
 - `add_ssh_key`: Add a new SSH public key for server access.
 - `create_site`: Provision a brand new WordPress site on a server.
 - `delete_site`: Delete an existing site.
+- `disable_site`: Disable a site so it stops serving traffic. Files, database, configuration and SSL are kept.
+- `enable_site`: Re-enable a previously disabled site.
 - `create_server`: Provision a brand new custom server.
 - `delete_server`: Delete a server entirely.
 
